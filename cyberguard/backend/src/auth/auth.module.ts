@@ -1,18 +1,23 @@
 import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './jwt.strategy';
+import { getJwtSecret } from './jwt-secret';
 import { UsersModule } from '../users/users.module';
 
 @Module({
     imports: [
         UsersModule,
         PassportModule,
-        JwtModule.register({
-            secret: 'cyberguard-secret-key-2024',
-            signOptions: { expiresIn: '24h' },
+        JwtModule.registerAsync({
+            inject: [ConfigService],
+            useFactory: (config: ConfigService) => ({
+                secret: getJwtSecret(config),
+                signOptions: { expiresIn: '24h' },
+            }),
         }),
     ],
     providers: [AuthService, JwtStrategy],

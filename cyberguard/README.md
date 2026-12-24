@@ -56,6 +56,16 @@ cd ../frontend
 npm install
 ```
 
+### Set the login key (recommended)
+
+Copy `backend/.env.example` to `backend/.env` and put a long random value in `JWT_SECRET`. `.env` is ignored by Git, so the key stays on your computer. Without it, the server makes a temporary key and everyone has to log in again after a restart.
+
+```bash
+cd backend
+cp .env.example .env
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
 ### Running the Application
 
 1. **Start the backend server** (runs on http://localhost:3000)
