@@ -21,8 +21,8 @@ function Register() {
             return;
         }
 
-        if (password.length < 6) {
-            setError('Password must be at least 6 characters');
+        if (password.length < 8) {
+            setError('Password must be at least 8 characters');
             return;
         }
 
@@ -33,7 +33,7 @@ function Register() {
             setSuccess('Account created successfully! Redirecting to login...');
             setTimeout(() => navigate('/login'), 2000);
         } catch (err) {
-            setError(err.response?.data?.message || 'Registration failed. Please try again.');
+            setError([].concat(err.response?.data?.message || 'Registration failed. Please try again.').join('. '));
         } finally {
             setLoading(false);
         }

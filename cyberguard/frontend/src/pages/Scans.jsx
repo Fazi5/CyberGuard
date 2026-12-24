@@ -7,9 +7,10 @@ function Scans() {
     const [scanning, setScanning] = useState(false);
     const [formData, setFormData] = useState({
         target: '',
-        scanType: 'vulnerability',
+        scanType: 'website',
     });
     const [selectedScan, setSelectedScan] = useState(null);
+    const [error, setError] = useState('');
 
     useEffect(() => {
         fetchScans();
@@ -29,13 +30,15 @@ function Scans() {
     const handleRunScan = async (e) => {
         e.preventDefault();
         setScanning(true);
+        setError('');
         try {
             const response = await scansAPI.run(formData.target, formData.scanType);
             setSelectedScan(response.data);
-            setFormData({ target: '', scanType: 'vulnerability' });
+            setFormData({ target: '', scanType: 'website' });
             fetchScans();
         } catch (error) {
-            console.error('Error running scan:', error);
+            const message = error.response?.data?.message;
+            setError([].concat(message || 'The scan could not be run').join('. '));
         } finally {
             setScanning(false);
         }
@@ -55,6 +58,7 @@ function Scans() {
 
     const getScanTypeIcon = (type) => {
         const icons = {
+            website: '🌐',
             vulnerability: '🔓',
             port: '🔌',
             malware: '🦠',
@@ -107,12 +111,14 @@ function Scans() {
                                 value={formData.scanType}
                                 onChange={(e) => setFormData({ ...formData, scanType: e.target.value })}
                             >
-                                <option value="vulnerability">Vulnerability Scan</option>
-                                <option value="port">Port Scan</option>
-                                <option value="malware">Malware Scan</option>
-                                <option value="compliance">Compliance Scan</option>
+                                <option value="website">Website Check</option>
+                                <option value="vulnerability">Vulnerability Scan (demo)</option>
+                                <option value="port">Port Scan (demo)</option>
+                                <option value="malware">Malware Scan (demo)</option>
+                                <option value="compliance">Compliance Scan (demo)</option>
                             </select>
                         </div>
+                        {error && <div className="alert alert-error">{error}</div>}
                         <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={scanning}>
                             {scanning ? (
                                 <>
@@ -139,7 +145,7 @@ function Scans() {
                                         {getScanTypeIcon(selectedScan.scanType)} {selectedScan.target}
                                     </div>
                                     <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-                                        {selectedScan.scanType} scan • {selectedScan.duration}s • {formatDate(selectedScan.scannedAt)}
+                                        {selectedScan.scanType} scan{selectedScan.scanType !== 'website' && ' (demo data)'} • {selectedScan.duration}s • {formatDate(selectedScan.scannedAt)}
                                     </div>
                                 </div>
                                 <div style={{ display: 'flex', gap: '0.5rem' }}>

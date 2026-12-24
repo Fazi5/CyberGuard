@@ -1,5 +1,6 @@
-import { Controller, Get, Post, Delete, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Body, Param, ParseIntPipe, UseGuards } from '@nestjs/common';
 import { ScansService } from './scans.service';
+import { RunScanDto } from './scan.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('scans')
@@ -13,17 +14,17 @@ export class ScansController {
     }
 
     @Get(':id')
-    findOne(@Param('id') id: string) {
-        return this.scansService.findOne(+id);
+    findOne(@Param('id', ParseIntPipe) id: number) {
+        return this.scansService.findOne(id);
     }
 
     @Post()
-    runScan(@Body() body: { target: string; scanType: string }) {
+    runScan(@Body() body: RunScanDto) {
         return this.scansService.runScan(body.target, body.scanType);
     }
 
     @Delete(':id')
-    remove(@Param('id') id: string) {
-        return this.scansService.remove(+id);
+    remove(@Param('id', ParseIntPipe) id: number) {
+        return this.scansService.remove(id);
     }
 }

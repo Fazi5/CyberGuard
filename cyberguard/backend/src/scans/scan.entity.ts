@@ -9,7 +9,7 @@ export class Scan {
     target: string; // IP, domain, or system name
 
     @Column()
-    scanType: string; // 'vulnerability' | 'port' | 'malware' | 'compliance'
+    scanType: string; // 'website' | 'vulnerability' | 'port' | 'malware' | 'compliance'
 
     @Column({ default: 'completed' })
     status: string; // 'running' | 'completed' | 'failed'
@@ -21,6 +21,7 @@ export class Scan {
         highCount: number;
         mediumCount: number;
         lowCount: number;
+        simulated?: boolean;
         openPorts?: number[];
         findings?: string[];
     };

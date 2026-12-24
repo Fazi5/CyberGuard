@@ -13,7 +13,8 @@ A complete full-stack cybersecurity monitoring and management application built 
 - 📊 **Dashboard** - Real-time threat monitoring with statistics
 - ⚠️ **Threat Management** - Track and manage security threats by severity
 - 🚨 **Incident Reporting** - Log and track security incidents
-- 🔍 **Security Scanner** - Simulate vulnerability scans with detailed findings
+- 🔍 **Website Check** - Review a real site's HTTPS, security headers and cookies
+- 🧪 **Demo Scans** - Sample results for vulnerability, port, malware and compliance scans
 - 🌑 **Dark Theme** - Premium cybersecurity-themed UI with glassmorphism
 
 ## 🏗️ Tech Stack
@@ -34,7 +35,7 @@ A complete full-stack cybersecurity monitoring and management application built 
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js 18+ 
+- Node.js 20.19+ 
 - npm or yarn
 
 ### Installation
@@ -156,7 +157,7 @@ cyberguard/
 2. **Dashboard** shows overview of all security metrics
 3. **Threats** page lets you add and manage security threats
 4. **Incidents** page for reporting and tracking security incidents
-5. **Scans** page to run simulated vulnerability scans
+5. **Scans** page to check a website or run demo scans
 
 ## 🔐 Default Credentials
 

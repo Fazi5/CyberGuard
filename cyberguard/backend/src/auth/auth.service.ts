@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 
@@ -12,7 +12,7 @@ export class AuthService {
     async register(username: string, password: string) {
         const existingUser = await this.usersService.findOne(username);
         if (existingUser) {
-            throw new UnauthorizedException('Username already exists');
+            throw new ConflictException('Username already exists');
         }
         const user = await this.usersService.create(username, password);
         return { message: 'User registered successfully', userId: user.id };

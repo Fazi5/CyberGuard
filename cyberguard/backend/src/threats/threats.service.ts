@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Threat } from './threat.entity';
@@ -14,8 +14,12 @@ export class ThreatsService {
         return this.threatsRepository.find({ order: { detectedAt: 'DESC' } });
     }
 
-    async findOne(id: number): Promise<Threat | null> {
-        return this.threatsRepository.findOne({ where: { id } });
+    async findOne(id: number): Promise<Threat> {
+        const threat = await this.threatsRepository.findOne({ where: { id } });
+        if (!threat) {
+            throw new NotFoundException('Threat not found');
+        }
+        return threat;
     }
 
     async create(threatData: Partial<Threat>): Promise<Threat> {
@@ -23,9 +27,9 @@ export class ThreatsService {
         return this.threatsRepository.save(threat);
     }
 
-    async update(id: number, threatData: Partial<Threat>): Promise<Threat | null> {
-        await this.threatsRepository.update(id, threatData);
-        return this.findOne(id);
+    async update(id: number, threatData: Partial<Threat>): Promise<Threat> {
+        const threat = await this.findOne(id);
+        return this.threatsRepository.save(Object.assign(threat, threatData));
     }
 
     async remove(id: number): Promise<void> {

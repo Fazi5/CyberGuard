@@ -1,25 +1,36 @@
-import { Injectable } from '@nestjs/common';
+import { BadGatewayException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Scan } from './scan.entity';
+import { checkWebsite, Finding, Severity } from './website-check';
 
 @Injectable()
 export class ScansService {
     constructor(
         @InjectRepository(Scan)
         private scansRepository: Repository<Scan>,
+        private config: ConfigService,
     ) { }
 
     async findAll(): Promise<Scan[]> {
         return this.scansRepository.find({ order: { scannedAt: 'DESC' } });
     }
 
-    async findOne(id: number): Promise<Scan | null> {
-        return this.scansRepository.findOne({ where: { id } });
+    async findOne(id: number): Promise<Scan> {
+        const scan = await this.scansRepository.findOne({ where: { id } });
+        if (!scan) {
+            throw new NotFoundException('Scan not found');
+        }
+        return scan;
     }
 
     async runScan(target: string, scanType: string): Promise<Scan> {
-        // Simulate a security scan with random results
+        if (scanType === 'website') {
+            return this.runWebsiteCheck(target);
+        }
+
+        // The other scan types are demos: they return random results.
         const duration = Math.floor(Math.random() * 30) + 5;
 
         const criticalCount = Math.floor(Math.random() * 3);
@@ -36,6 +47,7 @@ export class ScansService {
             status: 'completed',
             duration,
             results: {
+                simulated: true,
                 vulnerabilitiesFound: criticalCount + highCount + mediumCount + lowCount,
                 criticalCount,
                 highCount,
@@ -47,6 +59,35 @@ export class ScansService {
         });
 
         return this.scansRepository.save(scan);
+    }
+
+    /** A real check: opens the page once and reviews its security settings. */
+    private async runWebsiteCheck(target: string): Promise<Scan> {
+        const started = Date.now();
+        const allowPrivate = this.config.get('ALLOW_PRIVATE_TARGETS') === 'true';
+        let findings: Finding[];
+        try {
+            findings = await checkWebsite(target, allowPrivate);
+        } catch (error) {
+            throw new BadGatewayException(`Could not check this site: ${(error as Error).message}`);
+        }
+
+        const count = (severity: Severity) => findings.filter((item) => item.severity === severity).length;
+        return this.scansRepository.save(this.scansRepository.create({
+            target,
+            scanType: 'website',
+            status: 'completed',
+            duration: Math.ceil((Date.now() - started) / 1000),
+            results: {
+                simulated: false,
+                vulnerabilitiesFound: findings.length,
+                criticalCount: count('critical'),
+                highCount: count('high'),
+                mediumCount: count('medium'),
+                lowCount: count('low'),
+                findings: findings.map((item) => `[${item.severity.toUpperCase()}] ${item.title}`),
+            },
+        }));
     }
 
     private generateFindings(scanType: string, critical: number, high: number, medium: number): string[] {

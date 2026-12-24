@@ -71,16 +71,6 @@ function Incidents() {
         return labels[category] || category;
     };
 
-    const getStatusBadge = (status) => {
-        const badges = {
-            open: 'badge-active',
-            investigating: 'badge-mitigated',
-            resolved: 'badge-resolved',
-            closed: 'badge-low',
-        };
-        return badges[status] || '';
-    };
-
     const formatDate = (dateString) => {
         return new Date(dateString).toLocaleDateString('en-US', {
             month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',

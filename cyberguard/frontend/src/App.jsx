@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
@@ -8,30 +8,28 @@ import Incidents from './pages/Incidents'
 import Scans from './pages/Scans'
 import Layout from './components/Layout'
 
-function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [user, setUser] = useState(null)
+function readSavedUser() {
+  try {
+    return localStorage.getItem('token') ? JSON.parse(localStorage.getItem('user')) : null
+  } catch {
+    return null
+  }
+}
 
-  useEffect(() => {
-    const token = localStorage.getItem('token')
-    const userData = localStorage.getItem('user')
-    if (token && userData) {
-      setIsAuthenticated(true)
-      setUser(JSON.parse(userData))
-    }
-  }, [])
+function App() {
+  // Read the saved login first, so refreshing a page does not leave it.
+  const [user, setUser] = useState(readSavedUser)
+  const isAuthenticated = user !== null
 
   const handleLogin = (token, userData) => {
     localStorage.setItem('token', token)
     localStorage.setItem('user', JSON.stringify(userData))
-    setIsAuthenticated(true)
     setUser(userData)
   }
 
   const handleLogout = () => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
-    setIsAuthenticated(false)
     setUser(null)
   }
 

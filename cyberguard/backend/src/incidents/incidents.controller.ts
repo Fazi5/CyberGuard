@@ -1,5 +1,6 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, ParseIntPipe, UseGuards } from '@nestjs/common';
 import { IncidentsService } from './incidents.service';
+import { CreateIncidentDto, UpdateIncidentDto } from './incident.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('incidents')
@@ -18,22 +19,22 @@ export class IncidentsController {
     }
 
     @Get(':id')
-    findOne(@Param('id') id: string) {
-        return this.incidentsService.findOne(+id);
+    findOne(@Param('id', ParseIntPipe) id: number) {
+        return this.incidentsService.findOne(id);
     }
 
     @Post()
-    create(@Body() body: any) {
+    create(@Body() body: CreateIncidentDto) {
         return this.incidentsService.create(body);
     }
 
     @Patch(':id')
-    update(@Param('id') id: string, @Body() body: any) {
-        return this.incidentsService.update(+id, body);
+    update(@Param('id', ParseIntPipe) id: number, @Body() body: UpdateIncidentDto) {
+        return this.incidentsService.update(id, body);
     }
 
     @Delete(':id')
-    remove(@Param('id') id: string) {
-        return this.incidentsService.remove(+id);
+    remove(@Param('id', ParseIntPipe) id: number) {
+        return this.incidentsService.remove(id);
     }
 }

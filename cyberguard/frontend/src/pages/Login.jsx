@@ -19,7 +19,7 @@ function Login({ onLogin }) {
             onLogin(response.data.access_token, response.data.user);
             navigate('/');
         } catch (err) {
-            setError(err.response?.data?.message || 'Login failed. Please try again.');
+            setError([].concat(err.response?.data?.message || 'Login failed. Please try again.').join('. '));
         } finally {
             setLoading(false);
         }

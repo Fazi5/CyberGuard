@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Incident } from './incident.entity';
@@ -14,8 +14,12 @@ export class IncidentsService {
         return this.incidentsRepository.find({ order: { reportedAt: 'DESC' } });
     }
 
-    async findOne(id: number): Promise<Incident | null> {
-        return this.incidentsRepository.findOne({ where: { id } });
+    async findOne(id: number): Promise<Incident> {
+        const incident = await this.incidentsRepository.findOne({ where: { id } });
+        if (!incident) {
+            throw new NotFoundException('Incident not found');
+        }
+        return incident;
     }
 
     async create(incidentData: Partial<Incident>): Promise<Incident> {
@@ -23,9 +27,9 @@ export class IncidentsService {
         return this.incidentsRepository.save(incident);
     }
 
-    async update(id: number, incidentData: Partial<Incident>): Promise<Incident | null> {
-        await this.incidentsRepository.update(id, incidentData);
-        return this.findOne(id);
+    async update(id: number, incidentData: Partial<Incident>): Promise<Incident> {
+        const incident = await this.findOne(id);
+        return this.incidentsRepository.save(Object.assign(incident, incidentData));
     }
 
     async remove(id: number): Promise<void> {
